@@ -53,7 +53,7 @@ const EVENT = {
   name: 'KOMIKS NYE RAVE',
   date: '31. 12. 2026 · 22:00 – 08:00',
   location: 'Gabriel Loci Monastery, Praha – Smíchov',
-  priceCzk: 3
+  priceCzk: 15
 };
 
 function generateTicketCode() {
@@ -161,7 +161,7 @@ async function sendTicketsEmail(to, name, tickets) {
       <strong>Date:</strong> 31. 12. 2026<br>
       <strong>Time:</strong> 22:00 – 08:00<br>
       <strong>Location:</strong> Gabriel Loci, Praha – Smíchov<br>
-      <strong>Price:</strong> 3 CZK (test price)</p>
+      <strong>Price:</strong> 15 CZK (test price)</p>
       <p>Show these QR codes or the codes at the entrance. Valid together with tickets from GoOut.cz.</p>
       <hr style="border: none; border-top: 1px solid #333; margin: 20px 0;">
       <p style="font-size: 13px; color: #aaa;">
