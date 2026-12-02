@@ -111,7 +111,12 @@ app.post('/webhook', express.raw({ type: 'application/json' }), async (req, res)
 
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object;
-    await fulfillTicket(session);
+    console.log('Webhook received for session:', session.id);
+    try {
+      await fulfillTicket(session);
+    } catch (e) {
+      console.error('fulfillTicket error:', e.message);
+    }
   }
 
   res.json({ received: true });
@@ -180,14 +185,17 @@ async function sendTicketsEmail(to, name, tickets) {
     </div>
   `;
 
-  await transporter.sendMail({
-    from: process.env.EMAIL_FROM || 'Komiks Tickets <tickets@komiks.cz>',
-    to,
-    subject: `Tickets – ${EVENT.name} (${tickets.length})`,
-    html
-  });
-
-  console.log(`Email with ${tickets.length} ticket(s) sent to ${to}`);
+  try {
+    await transporter.sendMail({
+      from: process.env.EMAIL_FROM || 'Komiks Tickets <tickets@komiks.cz>',
+      to,
+      subject: `Tickets – ${EVENT.name} (${tickets.length})`,
+      html
+    });
+    console.log(`Email with ${tickets.length} ticket(s) sent to ${to}`);
+  } catch (err) {
+    console.error('Email send failed:', err.message);
+  }
 }
 
 // Export CSV pro GoOut (jednoduchý formát: kód, jméno, email)
