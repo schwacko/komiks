@@ -80,7 +80,7 @@ app.post('/create-checkout-session', async (req, res) => {
         quantity
       }],
       mode: 'payment',
-      return_url: `${req.headers.origin}/success?session_id={CHECKOUT_SESSION_ID}`,
+      return_url: `https://komiks-nye-rave.netlify.app/success.html?session_id={CHECKOUT_SESSION_ID}`,
       customer_creation: 'always',
       customer_email: email || undefined,
       metadata: { event: EVENT.name, customer_name: name || '', customer_email: email || '' }
