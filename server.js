@@ -4,7 +4,7 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const Database = require('better-sqlite3');
 const QRCode = require('qrcode');
 const nodemailer = require('nodemailer');
-const crypto = require('crypto');
+const PDFDocument = require('pdfkit');
 const path = require('path');
 
 const app = express();
@@ -152,7 +152,49 @@ async function fulfillTicket(session) {
   }
 }
 
-async function sendTicketsEmail(to, name, tickets) {
+async function generateTicketPDF(ticket) {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ size: 'A5', margin: 30 });
+    const chunks = [];
+    doc.on('data', c => chunks.push(c));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+
+    doc.fontSize(12).text('Komiks', { align: 'left' });
+    doc.moveDown(0.3);
+    doc.fontSize(22).font('Helvetica-Bold').text('KOMIKS NYE RAVE');
+    doc.moveDown(0.8);
+
+    doc.fontSize(11).font('Helvetica').text('31. 12. 2026');
+    doc.text('22:00 – 08:00');
+    doc.moveDown(0.4);
+    doc.text('Gabriel Loci Monastery');
+    doc.text('Praha – Smíchov');
+    doc.moveDown(0.4);
+    doc.text('15 CZK');
+
+    // QR from data URL
+    if (ticket.qrDataUrl) {
+      const base64 = ticket.qrDataUrl.replace(/^data:image\/png;base64,/, '');
+      const qrBuf = Buffer.from(base64, 'base64');
+      doc.image(qrBuf, 280, 50, { width: 120 });
+    }
+
+    doc.moveDown(2);
+    doc.fontSize(10).text(ticket.code, { align: 'right' });
+
+    doc.moveDown(1.5);
+    doc.moveTo(30, doc.y).lineTo(380, doc.y).stroke();
+    doc.moveDown(0.5);
+    doc.fontSize(9).text('Organizer');
+    doc.text('Next Level Production s. r. o.');
+    doc.text('Nad Svahem 15, Praha 4, 140 00');
+    doc.text('IČO: 62955098');
+    doc.text('www.komikswarehouse.com');
+
+    doc.end();
+  });
+}
   const ticketBlocks = tickets.map(t => `
     <div style="background:#fff;border-radius:16px;padding:32px 28px;margin:0;color:#111;border:1px solid #eee;">
       <div style="font-size:15px;font-weight:500;margin-bottom:6px;">Komiks</div>
@@ -207,13 +249,28 @@ async function sendTicketsEmail(to, name, tickets) {
   `;
 
   try {
+    const attachments = [];
+    for (const t of tickets) {
+      try {
+        const pdfBuf = await generateTicketPDF(t);
+        attachments.push({
+          filename: `ticket-${t.code}.pdf`,
+          content: pdfBuf,
+          contentType: 'application/pdf'
+        });
+      } catch (e) {
+        console.error('PDF generation failed for', t.code, e.message);
+      }
+    }
+
     await transporter.sendMail({
       from: process.env.EMAIL_FROM || 'Komiks Tickets <info@komikswarehouse.com>',
       to,
       subject: `Tickets – ${EVENT.name} (${tickets.length})`,
-      html
+      html,
+      attachments
     });
-    console.log(`Email with ${tickets.length} ticket(s) sent to ${to}`);
+    console.log(`Email with ${tickets.length} ticket(s) and PDF(s) sent to ${to}`);
   } catch (err) {
     console.error('Email send failed:', err.message);
   }
