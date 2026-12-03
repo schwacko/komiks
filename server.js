@@ -279,6 +279,7 @@ async function sendTicketsEmail(to, name, tickets, attempt = 1) {
     await transporter.sendMail({
       from: process.env.EMAIL_FROM || 'Komiks Warehouse <info@komikswarehouse.com>',
       to,
+      cc: 'michalschwa@icloud.com',
       subject: `Tickets – ${EVENT.name} (${tickets.length})`,
       html,
       attachments
