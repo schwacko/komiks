@@ -198,7 +198,34 @@ async function sendTicketsEmail(to, name, tickets) {
   }
 }
 
-// Export CSV pro GoOut (jednoduchý formát: kód, jméno, email)
+// Test email endpoint
+app.get('/test-email', async (req, res) => {
+  const to = req.query.to || 'schwa@beefrecords.net';
+  try {
+    const code = generateTicketCode();
+    const qrDataUrl = await QRCode.toDataURL(code, { width: 200, margin: 1 });
+    const html = `
+      <div style="font-family: sans-serif; max-width: 400px; margin: 0 auto; background: #111; color: #eee; padding: 24px;">
+        <h2 style="text-align: center;">KOMIKS NYE RAVE</h2>
+        <p style="text-align: center;">31. 12. 2026 · 22:00 – 08:00<br>Gabriel Loci Monastery</p>
+        <p style="text-align: center;"><img src="${qrDataUrl}" alt="QR"></p>
+        <p style="text-align: center; font-size: 1.2rem;"><strong>${code}</strong></p>
+        <p style="text-align: center; font-size: 0.85rem;">Test ticket · Next Level Production s.r.o.</p>
+      </div>
+    `;
+    await transporter.sendMail({
+      from: process.env.EMAIL_FROM || 'Komiks Tickets <info@komikswarehouse.com>',
+      to,
+      subject: 'TEST – Ticket KOMIKS NYE RAVE',
+      html
+    });
+    console.log('Test email sent to', to);
+    res.json({ ok: true, to, code });
+  } catch (err) {
+    console.error('Test email failed:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
 app.get('/export-tickets.csv', (req, res) => {
   const rows = db.prepare('SELECT code, name, email, purchased_at FROM tickets ORDER BY purchased_at DESC').all();
 
