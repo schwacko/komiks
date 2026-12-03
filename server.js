@@ -199,7 +199,7 @@ async function generateTicketPDF(ticket) {
     doc.fontSize(9).text('Organizer');
     doc.text('Next Level Production s. r. o.');
     doc.text('Nad Svahem 15, Praha 4, 140 00');
-    doc.text('IČO: 62955098');
+    doc.text('info@komikswarehouse.com');
     doc.text('www.komikswarehouse.com');
 
     doc.end();
@@ -245,7 +245,7 @@ async function sendTicketsEmail(to, name, tickets, attempt = 1) {
         <div style="font-weight:700;margin-bottom:2px;">Organizer</div>
         Next Level Production s. r. o.<br>
         Nad Svahem 15, Praha 4, 140 00<br>
-        IČO: 62955098<br>
+        info@komikswarehouse.com<br>
         www.komikswarehouse.com
       </div>
     </div>
