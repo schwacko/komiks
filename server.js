@@ -195,6 +195,8 @@ async function generateTicketPDF(ticket) {
     doc.end();
   });
 }
+
+async function sendTicketsEmail(to, name, tickets) {
   const ticketBlocks = tickets.map(t => `
     <div style="background:#fff;border-radius:16px;padding:32px 28px;margin:0;color:#111;border:1px solid #eee;">
       <div style="font-size:15px;font-weight:500;margin-bottom:6px;">Komiks</div>
