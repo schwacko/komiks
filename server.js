@@ -41,6 +41,15 @@ db.exec(`
     used INTEGER DEFAULT 0
   )
 `);
+db.exec(`
+  CREATE TABLE IF NOT EXISTS pending_emails (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT,
+    name TEXT,
+    tickets_json TEXT,
+    created_at TEXT
+  )
+`);
 
 // Email transporter
 const transporter = nodemailer.createTransport({
@@ -197,7 +206,8 @@ async function generateTicketPDF(ticket) {
   });
 }
 
-async function sendTicketsEmail(to, name, tickets) {
+async function sendTicketsEmail(to, name, tickets, attempt = 1) {
+  const maxAttempts = 3;
   const ticketBlocks = tickets.map(t => `
     <div style="background:#fff;border-radius:16px;padding:32px 28px;margin:0;color:#111;border:1px solid #eee;">
       <div style="font-size:15px;font-weight:500;margin-bottom:6px;">Komiks</div>
@@ -275,12 +285,43 @@ async function sendTicketsEmail(to, name, tickets) {
     });
     console.log(`Email with ${tickets.length} ticket(s) and PDF(s) sent to ${to}`);
   } catch (err) {
-    console.error('Email send failed:', err.message);
+    console.error(`Email send failed (attempt ${attempt}/${maxAttempts}):`, err.message);
+    if (attempt < maxAttempts) {
+      await new Promise(r => setTimeout(r, 2000 * attempt));
+      return sendTicketsEmail(to, name, tickets, attempt + 1);
+    }
+    // Store for later retry
+    try {
+      db.prepare(`INSERT OR IGNORE INTO pending_emails (email, name, tickets_json, created_at) VALUES (?, ?, ?, datetime('now'))`)
+        .run(to, name, JSON.stringify(tickets.map(t => ({ code: t.code }))));
+      console.log('Stored failed email for later retry:', to);
+    } catch (e) {
+      console.error('Could not store pending email:', e.message);
+    }
   }
 }
 
-// Test email endpoint – uses the same template as a real purchase
-app.get('/test-email', async (req, res) => {
+// Retry pending emails
+app.get('/retry-emails', async (req, res) => {
+  const pending = db.prepare('SELECT * FROM pending_emails').all();
+  let sent = 0;
+  for (const p of pending) {
+    try {
+      const codes = JSON.parse(p.tickets_json);
+      const tickets = [];
+      for (const c of codes) {
+        const qrDataUrl = await QRCode.toDataURL(c.code, { width: 300, margin: 2 });
+        tickets.push({ code: c.code, qrDataUrl });
+      }
+      await sendTicketsEmail(p.email, p.name, tickets);
+      db.prepare('DELETE FROM pending_emails WHERE id = ?').run(p.id);
+      sent++;
+    } catch (e) {
+      console.error('Retry failed for', p.email, e.message);
+    }
+  }
+  res.json({ retried: pending.length, sent });
+});
   const to = req.query.to || 'schwa@beefrecords.net';
   try {
     const code = generateTicketCode();
@@ -319,7 +360,15 @@ app.get('/api/session/:id', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 4242;
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
   console.log(`Komiks ticket server on http://localhost:${PORT}`);
   console.log(`Export: http://localhost:${PORT}/export-tickets.csv`);
+
+  // Verify SMTP on startup
+  try {
+    await transporter.verify();
+    console.log('SMTP connection verified');
+  } catch (err) {
+    console.error('SMTP verify failed on startup:', err.message);
+  }
 });
