@@ -154,36 +154,40 @@ async function fulfillTicket(session) {
 
 async function sendTicketsEmail(to, name, tickets) {
   const ticketBlocks = tickets.map(t => `
-    <div style="background: #fff; border-radius: 12px; padding: 28px 24px; margin: 16px 0; color: #111; border: 1px solid #e5e5e5;">
-      <div style="font-size: 14px; margin-bottom: 4px;">Komiks</div>
-      <div style="font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 20px;">KOMIKS NYE RAVE</div>
-      <table style="width: 100%; border-collapse: collapse;">
+    <div style="background:#fff;border-radius:16px;padding:32px 28px;margin:0;color:#111;border:1px solid #eee;">
+      <div style="font-size:15px;font-weight:500;margin-bottom:6px;">Komiks</div>
+      <div style="font-size:32px;font-weight:800;letter-spacing:-0.8px;margin:0 0 22px 0;line-height:1.1;">KOMIKS NYE RAVE</div>
+      <table style="width:100%;border-collapse:collapse;">
         <tr>
-          <td style="vertical-align: top; padding-right: 16px;">
-            <div style="margin-bottom: 12px;">
-              <span style="font-size: 16px;">📅</span>
-              <span style="margin-left: 8px; font-weight: 600;">31. 12. 2026</span><br>
-              <span style="margin-left: 28px; color: #555;">22:00–08:00</span>
+          <td style="vertical-align:top;">
+            <div style="display:flex;align-items:flex-start;margin-bottom:14px;">
+              <span style="font-size:18px;width:28px;">📅</span>
+              <div>
+                <div style="font-weight:600;">31. 12. 2026</div>
+                <div style="color:#555;font-size:14px;">22:00–08:00</div>
+              </div>
             </div>
-            <div style="margin-bottom: 12px;">
-              <span style="font-size: 16px;">📍</span>
-              <span style="margin-left: 8px; font-weight: 600;">Gabriel Loci Monastery</span><br>
-              <span style="margin-left: 28px; color: #555;">Praha – Smíchov</span>
+            <div style="display:flex;align-items:flex-start;margin-bottom:14px;">
+              <span style="font-size:18px;width:28px;">📍</span>
+              <div>
+                <div style="font-weight:600;">Gabriel Loci Monastery</div>
+                <div style="color:#555;font-size:14px;">Praha – Smíchov</div>
+              </div>
             </div>
-            <div>
-              <span style="font-size: 16px;">🎟️</span>
-              <span style="margin-left: 8px; font-weight: 600;">15 CZK</span>
+            <div style="display:flex;align-items:center;">
+              <span style="font-size:18px;width:28px;">🎟️</span>
+              <div style="font-weight:600;">15 CZK</div>
             </div>
           </td>
-          <td style="vertical-align: top; text-align: right; width: 140px;">
-            <img src="${t.qrDataUrl}" alt="QR" width="130" style="display: block; margin-left: auto;" />
-            <div style="margin-top: 8px; font-size: 13px; letter-spacing: 1px; font-weight: 600;">${t.code}</div>
+          <td style="vertical-align:top;text-align:right;width:150px;padding-left:12px;">
+            <img src="${t.qrDataUrl}" alt="QR" width="140" style="display:block;margin:0 0 0 auto;" />
+            <div style="margin-top:10px;font-size:14px;letter-spacing:1.5px;font-weight:600;text-align:right;">${t.code}</div>
           </td>
         </tr>
       </table>
-      <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0 12px;">
-      <div style="font-size: 12px; color: #555; line-height: 1.5;">
-        <strong>Organizer</strong><br>
+      <hr style="border:none;border-top:1px solid #eee;margin:24px 0 16px;">
+      <div style="font-size:13px;color:#444;line-height:1.55;">
+        <div style="font-weight:700;margin-bottom:2px;">Organizer</div>
         Next Level Production s. r. o.<br>
         Nad Svahem 15, Praha 4, 140 00<br>
         IČO: 62955098<br>
@@ -193,15 +197,11 @@ async function sendTicketsEmail(to, name, tickets) {
   `).join('');
 
   const html = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 520px; margin: 0 auto; background: #f7f7f7; padding: 20px;">
-      <p style="margin: 0 0 8px; font-size: 13px; color: #666;">Náhled lístku:</p>
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;background:#fafafa;padding:24px 16px;">
+      <p style="margin:0 0 12px;font-size:13px;color:#666;">Náhled lístku:</p>
       ${ticketBlocks}
-      <p style="font-size: 13px; color: #666; margin-top: 16px;">
-        Hi ${name}, thanks for your purchase.<br>
-        Show the QR code at the entrance. Valid together with tickets from GoOut.cz.
-      </p>
-      <p style="font-size: 12px; color: #888;">
-        Tip: On iPhone, take a screenshot of the QR and tap “Add to Wallet” in Photos / Camera to save it.
+      <p style="font-size:13px;color:#666;margin:16px 0 0;">
+        Hi ${name}, thanks for your purchase. Show the QR code at the entrance.
       </p>
     </div>
   `;
