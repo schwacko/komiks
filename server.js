@@ -161,21 +161,21 @@ async function sendTicketsEmail(to, name, tickets) {
         <tr>
           <td style="vertical-align:top;">
             <div style="display:flex;align-items:flex-start;margin-bottom:14px;">
-              <span style="font-size:18px;width:28px;">📅</span>
+              <span style="font-size:16px;width:28px;color:#111;">▢</span>
               <div>
                 <div style="font-weight:600;">31. 12. 2026</div>
                 <div style="color:#555;font-size:14px;">22:00–08:00</div>
               </div>
             </div>
             <div style="display:flex;align-items:flex-start;margin-bottom:14px;">
-              <span style="font-size:18px;width:28px;">📍</span>
+              <span style="font-size:16px;width:28px;color:#111;">○</span>
               <div>
                 <div style="font-weight:600;">Gabriel Loci Monastery</div>
                 <div style="color:#555;font-size:14px;">Praha – Smíchov</div>
               </div>
             </div>
             <div style="display:flex;align-items:center;">
-              <span style="font-size:18px;width:28px;">🎟️</span>
+              <span style="font-size:16px;width:28px;color:#111;">▢</span>
               <div style="font-weight:600;">15 CZK</div>
             </div>
           </td>
