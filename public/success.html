@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Payment successful – Komiks</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .success { text-align: center; padding: 60px 20px; max-width: 480px; margin: 0 auto; }
+    .success h1 { font-size: 2.4rem; color: #4ade80; text-shadow: none; }
+    .download-btn {
+      display: inline-block;
+      margin: 24px 0;
+      padding: 14px 28px;
+      background: #111;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .download-btn:hover { background: #333; }
+  </style>
+</head>
+<body>
+  <div class="success">
+    <h1>Done!</h1>
+    <p>Payment successful.</p>
+    <p>Your ticket(s) have been sent to your email.</p>
+    <div id="tickets"></div>
+    <a id="download" class="download-btn" style="display:none;" href="#">Download PDF</a>
+    <p style="margin-top: 32px;"><a href="/NYE/" style="color: #ff2d55;">← Back</a></p>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const sid = params.get('session_id');
+    if (sid) {
+      const dl = document.getElementById('download');
+      dl.href = 'https://komiks-tickets.onrender.com/api/tickets/' + sid + '.pdf';
+      dl.style.display = 'inline-block';
+
+      fetch('https://komiks-tickets.onrender.com/api/session/' + sid)
+        .then(r => r.json())
+        .then(data => {
+          if (data.tickets && data.tickets.length) {
+            document.getElementById('tickets').innerHTML =
+              '<p style="margin:16px 0;">Your codes:</p>' +
+              data.tickets.map(c => `<div style="font-family:monospace;font-size:1.2rem;">${c}</div>`).join('');
+          }
+        })
+        .catch(() => {});
+    }
+  </script>
+</body>
+</html>

@@ -94,7 +94,7 @@ app.post('/create-checkout-session', async (req, res) => {
         quantity
       }],
       mode: 'payment',
-      return_url: `https://komiks-nye-rave.netlify.app/success.html?session_id={CHECKOUT_SESSION_ID}`,
+      return_url: `https://komikswarehouse.com/NYE/success.html?session_id={CHECKOUT_SESSION_ID}`,
       customer_creation: 'always',
       customer_email: email || undefined,
       metadata: { event: EVENT.name, customer_name: name || '', customer_email: email || '' }
@@ -351,8 +351,55 @@ app.get('/export-tickets.csv', (req, res) => {
   res.send(csv);
 });
 
-// Success page data (optional)
-app.get('/api/session/:id', async (req, res) => {
+// PDF download for a session
+app.get('/api/tickets/:sessionId.pdf', async (req, res) => {
+  try {
+    const tickets = db.prepare('SELECT code, name, email FROM tickets WHERE stripe_session_id = ?').all(req.params.sessionId);
+    if (!tickets.length) return res.status(404).send('No tickets');
+
+    const PDFDocument = require('pdfkit');
+    const QRCode = require('qrcode');
+    const doc = new PDFDocument({ size: 'A5', margin: 30 });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="komiks-tickets.pdf"`);
+    doc.pipe(res);
+
+    for (let i = 0; i < tickets.length; i++) {
+      if (i > 0) doc.addPage();
+      const t = tickets[i];
+      const qrDataUrl = await QRCode.toDataURL(t.code, { margin: 1, width: 300 });
+      const base64 = qrDataUrl.replace(/^data:image\/png;base64,/, '');
+      const qrBuf = Buffer.from(base64, 'base64');
+
+      doc.fontSize(12).text('Komiks', { align: 'left' });
+      doc.moveDown(0.3);
+      doc.fontSize(22).font('Helvetica-Bold').text('KOMIKS NYE RAVE');
+      doc.moveDown(0.8);
+      doc.fontSize(11).font('Helvetica').text('31. 12. 2026');
+      doc.text('22:00 – 08:00');
+      doc.moveDown(0.4);
+      doc.text('Gabriel Loci Monastery');
+      doc.text('Praha – Smíchov');
+      doc.moveDown(0.4);
+      doc.text('15 CZK');
+      doc.image(qrBuf, 280, 50, { width: 120 });
+      doc.moveDown(2);
+      doc.fontSize(10).text(t.code, { align: 'right' });
+      doc.moveDown(1.5);
+      doc.moveTo(30, doc.y).lineTo(380, doc.y).stroke();
+      doc.moveDown(0.5);
+      doc.fontSize(9).text('Organizer');
+      doc.text('Next Level Production s. r. o.');
+      doc.text('Nad Svahem 15, Praha 4, 140 00');
+      doc.text('info@komikswarehouse.com');
+      doc.text('www.komikswarehouse.com');
+    }
+    doc.end();
+  } catch (e) {
+    console.error(e);
+    res.status(500).send('Error generating PDF');
+  }
+});
   try {
     const session = await stripe.checkout.sessions.retrieve(req.params.id);
     const tickets = db.prepare('SELECT code FROM tickets WHERE stripe_session_id = ?').all(req.params.id);
