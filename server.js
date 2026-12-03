@@ -154,40 +154,61 @@ async function fulfillTicket(session) {
 
 async function sendTicketsEmail(to, name, tickets) {
   const ticketBlocks = tickets.map(t => `
-    <div style="text-align: center; margin: 24px 0; padding: 16px; border: 1px solid #333; border-radius: 8px;">
-      <img src="${t.qrDataUrl}" alt="QR" width="220" />
-      <p style="font-size: 20px; letter-spacing: 2px; font-weight: bold; margin-top: 8px;">${t.code}</p>
+    <div style="background: #fff; border-radius: 12px; padding: 28px 24px; margin: 16px 0; color: #111; border: 1px solid #e5e5e5;">
+      <div style="font-size: 14px; margin-bottom: 4px;">Komiks</div>
+      <div style="font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 20px;">KOMIKS NYE RAVE</div>
+      <table style="width: 100%; border-collapse: collapse;">
+        <tr>
+          <td style="vertical-align: top; padding-right: 16px;">
+            <div style="margin-bottom: 12px;">
+              <span style="font-size: 16px;">📅</span>
+              <span style="margin-left: 8px; font-weight: 600;">31. 12. 2026</span><br>
+              <span style="margin-left: 28px; color: #555;">22:00–08:00</span>
+            </div>
+            <div style="margin-bottom: 12px;">
+              <span style="font-size: 16px;">📍</span>
+              <span style="margin-left: 8px; font-weight: 600;">Gabriel Loci Monastery</span><br>
+              <span style="margin-left: 28px; color: #555;">Praha – Smíchov</span>
+            </div>
+            <div>
+              <span style="font-size: 16px;">🎟️</span>
+              <span style="margin-left: 8px; font-weight: 600;">15 CZK</span>
+            </div>
+          </td>
+          <td style="vertical-align: top; text-align: right; width: 140px;">
+            <img src="${t.qrDataUrl}" alt="QR" width="130" style="display: block; margin-left: auto;" />
+            <div style="margin-top: 8px; font-size: 13px; letter-spacing: 1px; font-weight: 600;">${t.code}</div>
+          </td>
+        </tr>
+      </table>
+      <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0 12px;">
+      <div style="font-size: 12px; color: #555; line-height: 1.5;">
+        <strong>Organizer</strong><br>
+        Next Level Production s. r. o.<br>
+        Nad Svahem 15, Praha 4, 140 00<br>
+        IČO: 62955098<br>
+        www.komikswarehouse.com
+      </div>
     </div>
   `).join('');
 
   const html = `
-    <div style="font-family: sans-serif; max-width: 520px; margin: 0 auto; background: #111; color: #eee; padding: 24px; border-radius: 12px;">
-      <h1 style="color: #ff2d55;">KOMIKS NYE RAVE</h1>
-      <p>Hi ${name},</p>
-      <p>Thanks for your purchase. Here ${tickets.length > 1 ? 'are your tickets' : 'is your ticket'}:</p>
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 520px; margin: 0 auto; background: #f7f7f7; padding: 20px;">
+      <p style="margin: 0 0 8px; font-size: 13px; color: #666;">Náhled lístku:</p>
       ${ticketBlocks}
-      <p><strong>Event:</strong> KOMIKS NYE RAVE ✞ Gabriel Loci Monastery<br>
-      <strong>Date:</strong> 31. 12. 2026<br>
-      <strong>Time:</strong> 22:00 – 08:00<br>
-      <strong>Location:</strong> Gabriel Loci, Praha – Smíchov<br>
-      <strong>Price:</strong> 15 CZK (test price)</p>
-      <p>Show these QR codes or the codes at the entrance. Valid together with tickets from GoOut.cz.</p>
-      <hr style="border: none; border-top: 1px solid #333; margin: 20px 0;">
-      <p style="font-size: 13px; color: #aaa;">
-        <strong>Organizer:</strong><br>
-        Next Level Production s. r. o.<br>
-        Nad Svahem 15<br>
-        Praha 4, 140 00<br>
-        IČO: 62955098<br>
-        www.komikswarehouse.com
+      <p style="font-size: 13px; color: #666; margin-top: 16px;">
+        Hi ${name}, thanks for your purchase.<br>
+        Show the QR code at the entrance. Valid together with tickets from GoOut.cz.
       </p>
-      <p style="color: #888; font-size: 13px;">This is your purchase confirmation. Please keep it.</p>
+      <p style="font-size: 12px; color: #888;">
+        Tip: On iPhone, take a screenshot of the QR and tap “Add to Wallet” in Photos / Camera to save it.
+      </p>
     </div>
   `;
 
   try {
     await transporter.sendMail({
-      from: process.env.EMAIL_FROM || 'Komiks Tickets <tickets@komiks.cz>',
+      from: process.env.EMAIL_FROM || 'Komiks Tickets <info@komikswarehouse.com>',
       to,
       subject: `Tickets – ${EVENT.name} (${tickets.length})`,
       html
