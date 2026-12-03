@@ -5,6 +5,7 @@ const Database = require('better-sqlite3');
 const QRCode = require('qrcode');
 const nodemailer = require('nodemailer');
 const PDFDocument = require('pdfkit');
+const crypto = require('crypto');
 const path = require('path');
 
 const app = express();
