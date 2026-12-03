@@ -43,7 +43,7 @@ db.exec(`
 
 // Email transporter
 const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_HOST || 'mail.cesky-hosting.cz',
+  host: process.env.EMAIL_HOST || 'smtp.cesky-hosting.cz',
   port: parseInt(process.env.EMAIL_PORT || '465'),
   secure: true,
   auth: {
