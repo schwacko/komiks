@@ -161,21 +161,21 @@ async function sendTicketsEmail(to, name, tickets) {
         <tr>
           <td style="vertical-align:top;">
             <div style="display:flex;align-items:flex-start;margin-bottom:14px;">
-              <span style="font-size:16px;width:28px;color:#111;">▢</span>
+              <span style="width:28px;display:inline-block;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
               <div>
                 <div style="font-weight:600;">31. 12. 2026</div>
                 <div style="color:#555;font-size:14px;">22:00–08:00</div>
               </div>
             </div>
             <div style="display:flex;align-items:flex-start;margin-bottom:14px;">
-              <span style="font-size:16px;width:28px;color:#111;">○</span>
+              <span style="width:28px;display:inline-block;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
               <div>
                 <div style="font-weight:600;">Gabriel Loci Monastery</div>
                 <div style="color:#555;font-size:14px;">Praha – Smíchov</div>
               </div>
             </div>
             <div style="display:flex;align-items:center;">
-              <span style="font-size:16px;width:28px;color:#111;">▢</span>
+              <span style="width:28px;display:inline-block;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M3 7h18v10H3z"/><path d="M7 7v10M17 7v10"/></svg></span>
               <div style="font-weight:600;">15 CZK</div>
             </div>
           </td>
