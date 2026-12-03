@@ -322,6 +322,9 @@ app.get('/retry-emails', async (req, res) => {
   }
   res.json({ retried: pending.length, sent });
 });
+
+// Test email endpoint
+app.get('/test-email', async (req, res) => {
   const to = req.query.to || 'schwa@beefrecords.net';
   try {
     const code = generateTicketCode();
