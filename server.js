@@ -344,7 +344,11 @@ app.get('/test-email', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-app.get('/export-tickets.csv', (req, res) => {
+// Temporary cleanup endpoint
+app.get('/cleanup-vinzenz', (req, res) => {
+  const result = db.prepare("DELETE FROM tickets WHERE email = 'vinzenz.liedel@weareact3.com'").run();
+  res.json({ deleted: result.changes });
+});
   const rows = db.prepare('SELECT code, name, email, purchased_at FROM tickets ORDER BY purchased_at DESC').all();
 
   let csv = 'code,name,email,purchased_at\n';
