@@ -121,6 +121,11 @@ app.post('/webhook', express.raw({ type: 'application/json' }), async (req, res)
 
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object;
+    // Only process our ticket sales (ignore other payments on the same Stripe account)
+    if (session.metadata?.event !== EVENT.name) {
+      console.log('Ignoring non-ticket session:', session.id);
+      return res.json({ received: true });
+    }
     console.log('Webhook received for session:', session.id);
     try {
       await fulfillTicket(session);
