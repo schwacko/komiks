@@ -162,6 +162,23 @@ async function fulfillTicket(session) {
 
       const qrDataUrl = await QRCode.toDataURL(code, { width: 300, margin: 2 });
       tickets.push({ code, qrDataUrl, price: unitPrice });
+
+      // Save to hosting CSV (persistent)
+      try {
+        await fetch('https://komikswarehouse.com/NYE-FLST-7x7/save-ticket.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            secret: 'komiks-secret-2026',
+            code,
+            name: name || '',
+            email: email || '',
+            price: String(unitPrice)
+          })
+        });
+      } catch (e) {
+        console.error('Failed to save ticket to hosting:', e.message);
+      }
     } catch (e) {
       console.error('Ticket creation error:', e);
     }
