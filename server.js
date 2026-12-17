@@ -78,6 +78,10 @@ function generateTicketCode() {
 app.post('/create-checkout-session', async (req, res) => {
   const quantity = Math.min(parseInt(req.body.quantity) || 1, 2);
   const { name, email } = req.body;
+  // Allowed test prices
+  const allowedPrices = [15, 17];
+  const requestedPrice = parseInt(req.body.price);
+  const unitPrice = allowedPrices.includes(requestedPrice) ? requestedPrice : 15;
 
   try {
     const session = await stripe.checkout.sessions.create({
@@ -89,7 +93,7 @@ app.post('/create-checkout-session', async (req, res) => {
             name: `${EVENT.name} – Vstupenka`,
             description: `${EVENT.date} · ${EVENT.location}`
           },
-          unit_amount: EVENT.priceCzk * 100
+          unit_amount: unitPrice * 100
         },
         quantity
       }],
@@ -97,7 +101,7 @@ app.post('/create-checkout-session', async (req, res) => {
       return_url: `https://komikswarehouse.com/NYE-FLST-7x7/success.html?session_id={CHECKOUT_SESSION_ID}`,
       customer_creation: 'always',
       customer_email: email || undefined,
-      metadata: { event: EVENT.name, customer_name: name || '', customer_email: email || '' }
+      metadata: { event: EVENT.name, customer_name: name || '', customer_email: email || '', price: String(unitPrice) }
     });
 
     res.json({ clientSecret: session.client_secret });
