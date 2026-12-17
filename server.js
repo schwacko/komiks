@@ -144,7 +144,8 @@ app.post('/webhook', express.raw({ type: 'application/json' }), async (req, res)
 async function fulfillTicket(session) {
   const email = session.customer_details?.email || session.customer_email;
   const name = session.customer_details?.name || 'Guest';
-  const quantity = session.amount_total ? Math.round(session.amount_total / (EVENT.priceCzk * 100)) : 1;
+  const quantity = session.amount_total ? Math.round(session.amount_total / (parseInt(session.metadata?.price || EVENT.priceCzk) * 100)) : 1;
+  const unitPrice = parseInt(session.metadata?.price || EVENT.priceCzk);
 
   console.log(`Fulfilling ${quantity} ticket(s) for ${email}`);
 
@@ -157,10 +158,10 @@ async function fulfillTicket(session) {
       db.prepare(`
         INSERT INTO tickets (code, email, name, stripe_session_id, amount, currency)
         VALUES (?, ?, ?, ?, ?, ?)
-      `).run(code, email, name, session.id, EVENT.priceCzk * 100, 'czk');
+      `).run(code, email, name, session.id, unitPrice * 100, 'czk');
 
       const qrDataUrl = await QRCode.toDataURL(code, { width: 300, margin: 2 });
-      tickets.push({ code, qrDataUrl });
+      tickets.push({ code, qrDataUrl, price: unitPrice });
     } catch (e) {
       console.error('Ticket creation error:', e);
     }
@@ -190,7 +191,7 @@ async function generateTicketPDF(ticket) {
     doc.text('Gabriel Loci Monastery');
     doc.text('Praha – Smíchov');
     doc.moveDown(0.4);
-    doc.text('15 CZK');
+    doc.text((ticket.price || 15) + ' CZK');
 
     // QR from data URL
     if (ticket.qrDataUrl) {
@@ -240,7 +241,7 @@ async function sendTicketsEmail(to, name, tickets, attempt = 1) {
             </div>
             <div style="display:flex;align-items:center;">
               <span style="width:28px;display:inline-block;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M3 7h18v10H3z"/><path d="M7 7v10M17 7v10"/></svg></span>
-              <div style="font-weight:600;">15 CZK</div>
+              <div style="font-weight:600;">${t.price || 15} CZK</div>
             </div>
           </td>
           <td style="vertical-align:top;text-align:right;width:150px;padding-left:12px;">
@@ -353,11 +354,13 @@ app.get('/cleanup-vinzenz', (req, res) => {
   const result = db.prepare("DELETE FROM tickets WHERE email = 'vinzenz.liedel@weareact3.com'").run();
   res.json({ deleted: result.changes });
 });
-  const rows = db.prepare('SELECT code, name, email, purchased_at FROM tickets ORDER BY purchased_at DESC').all();
 
-  let csv = 'code,name,email,purchased_at\n';
+app.get('/export-tickets.csv', (req, res) => {
+  const rows = db.prepare('SELECT code, name, email, purchased_at, amount FROM tickets ORDER BY purchased_at DESC').all();
+
+  let csv = 'code,name,email,purchased_at,amount\n';
   rows.forEach(r => {
-    csv += `"${r.code}","${(r.name || '').replace(/"/g, '""')}","${r.email || ''}","${r.purchased_at}"\n`;
+    csv += `"${r.code}","${(r.name || '').replace(/"/g, '""')}","${r.email || ''}","${r.purchased_at}","${(r.amount || 0) / 100}"\n`;
   });
 
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
@@ -395,7 +398,7 @@ app.get('/api/tickets/:sessionId.pdf', async (req, res) => {
       doc.text('Gabriel Loci Monastery');
       doc.text('Praha – Smíchov');
       doc.moveDown(0.4);
-      doc.text('15 CZK');
+      doc.text((ticket.price || 15) + ' CZK');
       doc.image(qrBuf, 280, 50, { width: 120 });
       doc.moveDown(2);
       doc.fontSize(10).text(t.code, { align: 'right' });
