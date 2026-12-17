@@ -349,8 +349,11 @@ app.get('/test-email', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-// Temporary cleanup endpoint
-app.get('/cleanup-vinzenz', (req, res) => {
+// Backfill price for old tickets (all were 15 CZK)
+app.get('/backfill-prices', (req, res) => {
+  const result = db.prepare("UPDATE tickets SET amount = 1500 WHERE amount IS NULL OR amount = 0").run();
+  res.json({ updated: result.changes });
+});
   const result = db.prepare("DELETE FROM tickets WHERE email = 'vinzenz.liedel@weareact3.com'").run();
   res.json({ deleted: result.changes });
 });
