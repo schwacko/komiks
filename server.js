@@ -76,7 +76,7 @@ function generateTicketCode() {
 
 // Create Checkout Session (Embedded)
 app.post('/create-checkout-session', async (req, res) => {
-  const quantity = Math.min(parseInt(req.body.quantity) || 1, 5);
+  const quantity = Math.min(parseInt(req.body.quantity) || 1, 2);
   const { name, email } = req.body;
 
   try {
