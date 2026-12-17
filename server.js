@@ -143,7 +143,7 @@ app.post('/webhook', express.raw({ type: 'application/json' }), async (req, res)
 
 async function fulfillTicket(session) {
   const email = session.customer_details?.email || session.customer_email;
-  const name = session.customer_details?.name || 'Guest';
+  const name = session.metadata?.customer_name || session.customer_details?.name || 'Guest';
   const quantity = session.amount_total ? Math.round(session.amount_total / (parseInt(session.metadata?.price || EVENT.priceCzk) * 100)) : 1;
   const unitPrice = parseInt(session.metadata?.price || EVENT.priceCzk);
 
@@ -354,9 +354,6 @@ app.get('/backfill-prices', (req, res) => {
   const result = db.prepare("UPDATE tickets SET amount = 1500 WHERE amount IS NULL OR amount = 0").run();
   res.json({ updated: result.changes });
 });
-  const result = db.prepare("DELETE FROM tickets WHERE email = 'vinzenz.liedel@weareact3.com'").run();
-  res.json({ deleted: result.changes });
-});
 
 app.get('/export-tickets.csv', (req, res) => {
   const rows = db.prepare('SELECT code, name, email, purchased_at, amount FROM tickets ORDER BY purchased_at DESC').all();
@@ -420,6 +417,8 @@ app.get('/api/tickets/:sessionId.pdf', async (req, res) => {
     res.status(500).send('Error generating PDF');
   }
 });
+
+app.get('/api/session/:id', async (req, res) => {
   try {
     const session = await stripe.checkout.sessions.retrieve(req.params.id);
     const tickets = db.prepare('SELECT code FROM tickets WHERE stripe_session_id = ?').all(req.params.id);
